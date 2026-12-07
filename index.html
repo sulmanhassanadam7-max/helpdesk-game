@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مكتب الدعم التقني — لعبة الأمن السيبراني</title>
+<meta name="theme-color" content="#0b1020">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="الدعم التقني">
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--card:#141b30;--line:#26304f;--tx:#e8ecf8;--mu:#8d98b8;--ac:#4aa8ff;--ok:#3ddc97;--bad:#ff6b6b;--gold:#f5b942;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;max-width:560px;margin-inline:auto;padding:12px}
+.bar{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.rank{font-weight:700;color:var(--gold);font-size:15px}
+.xp{flex:1;height:10px;background:var(--line);border-radius:6px;overflow:hidden}
+.xp i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ac),var(--ok));transition:width .4s}
+.lv{font-size:13px;color:var(--mu)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.tk{display:flex;gap:10px;align-items:center}
+.av{font-size:30px}
+.tk b{display:block}
+.tk small{color:var(--mu)}
+h3{margin:0 0 8px;font-size:14px;color:var(--ac)}
+.sop li{list-style:none;padding:4px 0;font-size:14px;color:var(--mu)}
+.sop li.d{color:var(--ok)}
+.sop li:before{content:"○ "}
+.sop li.d:before{content:"✔ "}
+.sop{margin:0;padding:0}
+.tabs{display:flex;gap:6px;margin-bottom:10px}
+.tabs button{flex:1}
+button{font:inherit;background:var(--line);color:var(--tx);border:0;border-radius:8px;padding:10px;cursor:pointer}
+button.on,button.p{background:var(--ac);color:#04111f;font-weight:700}
+button:disabled{opacity:.4}
+.row{padding:9px;border-radius:8px;display:flex;justify-content:space-between;font-size:14px;cursor:pointer}
+.row small{color:var(--mu);direction:ltr}
+.row.s{background:#1e3a5f}
+.row .lk{color:var(--bad)}
+.acts{display:flex;gap:6px;margin-top:8px}
+.acts button{flex:1;font-size:13px}
+.term{background:#05080f;border:1px solid var(--line);border-radius:10px;padding:10px;font-family:ui-monospace,Consolas,monospace;font-size:12.5px;direction:ltr;text-align:left;min-height:170px;max-height:260px;overflow:auto;white-space:pre-wrap}
+.ti{display:flex;gap:6px;margin-top:8px;direction:ltr}
+.ti input{flex:1}
+input[type=text],input[type=password]{width:100%;background:#05080f;border:1px solid var(--line);border-radius:8px;color:var(--tx);padding:10px;font:inherit;direction:ltr}
+.msg{min-height:44px;font-size:14px;padding:8px 10px;border-radius:8px;background:var(--card);border:1px solid var(--line)}
+.msg.ok{border-color:var(--ok);color:var(--ok)}.msg.bad{border-color:var(--bad);color:var(--bad)}
+.dlg{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;padding:16px;z-index:5}
+.dlg.o{display:flex}
+.dlg .card{width:100%;max-width:380px;margin:0}
+.dlg label{display:flex;gap:8px;align-items:center;margin:10px 0;font-size:14px}
+.hide{display:none}
+</style>
+</head>
+<body>
+<div class="bar"><span class="rank" id="rank"></span><div class="xp"><i id="xp"></i></div><span class="lv" id="lv"></span></div>
+<div class="card"><div class="tk"><span class="av" id="av">🙍</span><div><b id="tt"></b><small id="tu"></small></div></div></div>
+<div class="card"><h3>📒 الإجراء المعتمد (SOP)</h3><ul class="sop" id="sop"></ul></div>
+<div class="tabs"><button id="b1" class="on">👥 Active Directory</button><button id="b2">⌨️ الطرفية</button></div>
+<div class="card" id="ad"><h3>Active Directory — corp.local</h3><div id="users"></div>
+<div class="acts"><button id="rp">🔑 إعادة تعيين كلمة المرور</button></div></div>
+<div class="card hide" id="tm"><div class="term" id="out">اكتب help لعرض الأوامر
+</div><div class="ti"><input type="text" id="cmd" placeholder="C:\&gt;" autocapitalize="off" autocomplete="off"><button class="p" id="go">تنفيذ</button></div></div>
+<div class="card hide" id="ph"><h3>📧 بريد وصل للموظف</h3><div id="mail" style="font-size:14px;line-height:1.8;white-space:pre-line"></div><div class="acts"><button id="pb">🚩 تصيّد: احذفه وبلّغ</button><button id="pg">✅ سليم</button></div></div>
+<div class="msg" id="msg">اختر الأداة المناسبة وابدأ. كل خطوة صحيحة تعطيك نقاط خبرة.</div>
+
+<div class="dlg" id="dlg"><div class="card">
+<h3>Reset Password</h3>
+<div id="dn" style="direction:ltr;text-align:left;margin-bottom:8px"></div>
+<input type="password" id="pw" placeholder="New password (كلمة مرور مؤقتة)">
+<label><input type="checkbox" id="ch"> يجب تغيير كلمة المرور عند الدخول القادم</label>
+<label><input type="checkbox" id="ul"> فك قفل حساب المستخدم</label>
+<div class="acts"><button id="cn">إلغاء</button><button class="p" id="ok">OK</button></div>
+</div></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const RANKS=["متدرب","دعم تقني","مسؤول شبكات","محلل أمن سيبراني"];
+const USERS=[["Daniel Brooks","Support"],["Emma Wilson","Sales"],["John Smith","IT Support"],["Liam Miller","IT Operations"],["Olivia Martin","Service Desk"],["Sophia Harris","Sales"]];
+const NAMES={"Daniel Brooks":"دانيال","Emma Wilson":"إيما","John Smith":"جون","Liam Miller":"ليام","Olivia Martin":"أوليفيا","Sophia Harris":"صوفيا"};
+let xp=0,tk=null,sel=null,locked=new Set(),flags={},gw="";
+const MAILS=[["من: support@micr0soft-security.com\nالموضوع: حسابك سيُغلق خلال ساعة! اضغط هنا وأدخل كلمة المرور فوراً",1],["من: hr@corp.local\nالموضوع: جدول إجازات الشهر القادم (من الموارد البشرية الداخلية)",0],["من: ceo@corp-l0cal.net\nالموضوع: عاجل: حوّل 5000$ الآن ولا تخبر أحداً",1],["من: it@corp.local\nالموضوع: صيانة مجدولة للخادم مساء الجمعة، لا يلزم أي إجراء منك",0]];
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function setMsg(t,c){const m=$("msg");m.textContent=t;m.className="msg "+(c||"")}
+function gain(n){xp=Math.max(0,xp+n);const lvl=Math.floor(xp/60);$("xp").style.width=(xp%60)/60*100+"%";$("lv").textContent="المستوى "+(lvl+1);$("rank").textContent=RANKS[Math.min(lvl,3)]}
+function newTicket(){
+  const type=pick(xp>=60?["reset","unlock","net","phish","sec","phish","sec"]:["reset","unlock","net"]);const u=pick(USERS)[0];sel=null;flags={};
+  if(type==="unlock")locked.add(u);
+  gw="10.10."+(10+Math.floor(Math.random()*40))+".1";
+  const T={reset:["نسيت كلمة المرور","افتح Active Directory ← اختر المستخدم ← أعد تعيين كلمة مرور قوية ← اطلب تغييرها عند الدخول",["اختر حساب المستخدم الصحيح","أدخل كلمة مرور مؤقتة قوية (8 أحرف فأكثر)","اطلب تغييرها عند الدخول"]],
+  unlock:["حسابي مقفل بعد محاولات خاطئة","افتح الحساب المقفول وفك القفل",["اختر حساب المستخدم الصحيح","فك قفل الحساب"]],
+  net:["الإنترنت لا يعمل على جهازي","استخدم الطرفية لفحص الشبكة",["نفّذ ipconfig لمعرفة البوابة","نفّذ ping على عنوان البوابة"]],
+  phish:["موظف مرتاب من بريد وصله","افحص عنوان المرسل ونبرة الاستعجال ثم قرر",["افحص البريد جيداً","اتخذ القرار الصحيح"]],
+  sec:["تنبيه: محاولات دخول مشبوهة على الخادم","اعرض السجل بـ eventlog ثم احظر عنوان المهاجم بـ block <IP>",["اعرض السجل: eventlog","احظر عنوان IP المهاجم"]]}[type];
+  tk={type,u,steps:T[2],done:T[2].map(()=>false)};tk.mail=pick(MAILS);tk.badip="185.220.101."+(2+Math.floor(Math.random()*200));$("mail").textContent=tk.mail[0];
+  $("tt").textContent=T[0];$("tu").textContent="من: "+NAMES[u]+" ("+u+")";
+  $("av").textContent=pick(["🙍‍♀️","🙍‍♂️","👩‍💻","🧑‍💼"]);
+  render();$("out").textContent="C:\\Users\\intern> جهاز الموظف\n";
+  tab(type==="net"||type==="sec"?2:type==="phish"?3:1);
+  setMsg("تذكرة جديدة: "+T[1])
+}
+function render(){
+  $("sop").innerHTML=tk.steps.map((s,i)=>`<li class="${tk.done[i]?"d":""}">${s}</li>`).join("");
+  $("users").innerHTML=USERS.map(([n,d])=>`<div class="row ${sel===n?"s":""}" data-n="${n}"><span>👤 ${n} ${locked.has(n)?'<span class="lk">🔒</span>':""}</span><small>${d}</small></div>`).join("")
+}
+function tab(n){$("ph").classList.toggle("hide",n!==3);$("ad").classList.toggle("hide",n!==1);$("tm").classList.toggle("hide",n!==2);$("b1").className=n===1?"on":"";$("b2").className=n===2?"on":""}
+function finish(){gain(25);setMsg("🎉 أحسنت! تم حل التذكرة (+25 XP). تذكرة جديدة قادمة...","ok");setTimeout(newTicket,1800)}
+function mark(i){if(!tk.done[i]){tk.done[i]=true;gain(5);render()}}
+$("users").onclick=e=>{const r=e.target.closest(".row");if(r){sel=r.dataset.n;render()}};
+$("b1").onclick=()=>tab(1);$("b2").onclick=()=>tab(2);
+$("rp").onclick=()=>{if(!sel)return setMsg("اختر مستخدماً أولاً.","bad");$("dn").textContent=sel;$("pw").value="";$("ch").checked=false;$("ul").checked=false;$("dlg").classList.add("o")};
+$("cn").onclick=()=>$("dlg").classList.remove("o");
+$("ok").onclick=()=>{
+  $("dlg").classList.remove("o");
+  if(tk.type==="net")return setMsg("هذه التذكرة مشكلة شبكة، استخدم الطرفية.","bad");
+  if(sel!==tk.u){gain(-10);return setMsg("⚠️ حساب خاطئ! تغيير حساب موظف آخر خطر أمني (-10 XP).","bad")}
+  const pw=$("pw").value,ch=$("ch").checked,ul=$("ul").checked;
+  mark(0);
+  if(tk.type==="unlock"){
+    if(!ul)return setMsg("الحساب ما زال مقفلاً. فعّل فك القفل.","bad");
+    locked.delete(sel);mark(1);return finish()}
+  const strong=pw.length>=8&&/[A-Z]/.test(pw)&&/[a-z]/.test(pw)&&/\d/.test(pw);
+  if(!strong)return setMsg("كلمة المرور ضعيفة: 8 أحرف على الأقل مع حرف كبير وصغير ورقم.","bad");
+  mark(1);
+  if(!ch){gain(-5);return setMsg("⚠️ لا تترك كلمة المرور المؤقتة دائمة! اطلب تغييرها عند الدخول.","bad")}
+  mark(2);finish()};
+function run(){
+  const c=$("cmd").value.trim().toLowerCase();$("cmd").value="";if(!c)return;
+  let o="C:\\Users\\intern> "+c+"\n",hit=false;
+  if(c==="help")o+="الأوامر: ipconfig , ping <IP> , eventlog , block <IP> , clear\n";
+  else if(c==="clear"){$("out").textContent="";return}
+  else if(c==="eventlog"){o+="Failed login: admin from "+tk.badip+" (x47)\nFailed login: admin from 10.10.20.51 (x1)\nSuccessful login: John from 10.10.20.30\n";if(tk.type==="sec")mark(0)}
+  else if(c.startsWith("block ")){const ip=c.slice(6).trim();if(tk.type==="sec"&&ip===tk.badip&&tk.done[0]){o+="Firewall: "+ip+" blocked ✔\n";tk.fin=1}else{o+="تم حظر "+ip+"، لكنه ليس المهاجم! (-10 XP)\n";gain(-10)}}
+  else if(c==="ipconfig"){o+="Windows IP Configuration\n  IPv4 Address . . : 10.10."+gw.split(".")[2]+".44\n  Subnet Mask  . . : 255.255.255.0\n  Default Gateway  : "+gw+"\n";if(tk.type==="net"){mark(0)}}
+  else if(c.startsWith("ping ")){const ip=c.slice(5).trim();
+    if(ip===gw){o+="Reply from "+gw+": bytes=32 time=2ms TTL=64\nالبوابة تعمل ✔\n";hit=true}
+    else o+="Request timed out. (هل هذا هو عنوان البوابة؟)\n"}
+  else o+="أمر غير معروف. اكتب help\n";
+  $("out").textContent+=o;$("out").scrollTop=1e5;
+  if(hit&&tk.type==="net"){if(!tk.done[0])return setMsg("ابدأ بـ ipconfig لمعرفة عنوان البوابة.","bad");mark(1);finish()}
+  if(tk.fin&&tk.type==="sec"){tk.fin=0;mark(1);gain(15);finish()}
+}
+$("go").onclick=run;$("cmd").onkeydown=e=>{if(e.key==="Enter")run()};
+$("pb").onclick=()=>{mark(0);if(tk.mail[1]){mark(1);gain(10);finish()}else{gain(-10);setMsg("هذا بريد داخلي سليم، البلاغ الخاطئ يُرهق فريق الأمن (-10 XP).","bad")}};
+$("pg").onclick=()=>{mark(0);if(!tk.mail[1]){mark(1);gain(10);finish()}else{gain(-15);setMsg("وقعت في فخ التصيّد! لاحظ العنوان المزيّف والاستعجال (-15 XP).","bad")}};
+gain(0);newTicket();
+</script>
+</body>
+</html>
