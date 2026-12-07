@@ -29,7 +29,7 @@ h3{margin:0 0 8px;font-size:14px;color:var(--ac)}
 .sop li.d:before{content:"✔ "}
 .sop{margin:0;padding:0}
 .tabs{display:flex;gap:6px;margin-bottom:10px}
-.tabs button{flex:1}
+.tabs button{flex:1;font-size:13px;padding:10px 4px}
 button{font:inherit;background:var(--line);color:var(--tx);border:0;border-radius:8px;padding:10px;cursor:pointer}
 button.on,button.p{background:var(--ac);color:#04111f;font-weight:700}
 button:disabled{opacity:.4}
@@ -37,7 +37,7 @@ button:disabled{opacity:.4}
 .row small{color:var(--mu);direction:ltr}
 .row.s{background:#1e3a5f}
 .row .lk{color:var(--bad)}
-.acts{display:flex;gap:6px;margin-top:8px}
+.acts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
 .acts button{flex:1;font-size:13px}
 .term{background:#05080f;border:1px solid var(--line);border-radius:10px;padding:10px;font-family:ui-monospace,Consolas,monospace;font-size:12.5px;direction:ltr;text-align:left;min-height:170px;max-height:260px;overflow:auto;white-space:pre-wrap}
 .ti{display:flex;gap:6px;margin-top:8px;direction:ltr}
@@ -50,15 +50,22 @@ input[type=text],input[type=password]{width:100%;background:#05080f;border:1px s
 .dlg .card{width:100%;max-width:380px;margin:0}
 .dlg label{display:flex;gap:8px;align-items:center;margin:10px 0;font-size:14px}
 .hide{display:none}
+.ls{border-color:var(--gold)}
+.ls code{direction:ltr;display:inline-block;background:#05080f;padding:2px 8px;border-radius:6px;color:var(--ok);font-family:ui-monospace,Consolas,monospace}
+.ls .st{margin-top:8px;font-size:12px;color:var(--mu)}
+.kid{background:#05080f;border:1px dashed var(--gold);border-radius:10px;padding:10px;font-size:14px;line-height:1.9;margin:6px 0}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.chips button{flex:none;padding:6px 10px;font-size:12px;direction:ltr}
 </style>
 </head>
 <body>
 <div class="bar"><span class="rank" id="rank"></span><div class="xp"><i id="xp"></i></div><span class="lv" id="lv"></span></div>
 <div class="card"><div class="tk"><span class="av" id="av">🙍</span><div><b id="tt"></b><small id="tu"></small></div></div></div>
 <div class="card"><h3>📒 الإجراء المعتمد (SOP)</h3><ul class="sop" id="sop"></ul></div>
-<div class="tabs"><button id="b1" class="on">👥 Active Directory</button><button id="b2">⌨️ الطرفية</button></div>
+<div class="tabs"><button id="b1" class="on">👥 Active Directory</button><button id="b2">⌨️ الطرفية</button><button id="b3">🎓 تعلّم</button></div>
 <div class="card" id="ad"><h3>Active Directory — corp.local</h3><div id="users"></div>
 <div class="acts"><button id="rp">🔑 إعادة تعيين كلمة المرور</button></div></div>
+<div class="card ls hide" id="ls"></div>
 <div class="card hide" id="tm"><div class="term" id="out">اكتب help لعرض الأوامر
 </div><div class="ti"><input type="text" id="cmd" placeholder="C:\&gt;" autocapitalize="off" autocomplete="off"><button class="p" id="go">تنفيذ</button></div></div>
 <div class="card hide" id="ph"><h3>📧 بريد وصل للموظف</h3><div id="mail" style="font-size:14px;line-height:1.8;white-space:pre-line"></div><div class="acts"><button id="pb">🚩 تصيّد: احذفه وبلّغ</button><button id="pg">✅ سليم</button></div></div>
@@ -78,12 +85,79 @@ const $=id=>document.getElementById(id);
 const RANKS=["متدرب","دعم تقني","مسؤول شبكات","محلل أمن سيبراني"];
 const USERS=[["Daniel Brooks","Support"],["Emma Wilson","Sales"],["John Smith","IT Support"],["Liam Miller","IT Operations"],["Olivia Martin","Service Desk"],["Sophia Harris","Sales"]];
 const NAMES={"Daniel Brooks":"دانيال","Emma Wilson":"إيما","John Smith":"جون","Liam Miller":"ليام","Olivia Martin":"أوليفيا","Sophia Harris":"صوفيا"};
-let xp=0,tk=null,sel=null,locked=new Set(),flags={},gw="";
+let xp=0,tk=null,sel=null,locked=new Set(),flags={},gw="",lm=false,li=0,snd=true,wr=0;
 const MAILS=[["من: support@micr0soft-security.com\nالموضوع: حسابك سيُغلق خلال ساعة! اضغط هنا وأدخل كلمة المرور فوراً",1],["من: hr@corp.local\nالموضوع: جدول إجازات الشهر القادم (من الموارد البشرية الداخلية)",0],["من: ceo@corp-l0cal.net\nالموضوع: عاجل: حوّل 5000$ الآن ولا تخبر أحداً",1],["من: it@corp.local\nالموضوع: صيانة مجدولة للخادم مساء الجمعة، لا يلزم أي إجراء منك",0]];
 const pick=a=>a[Math.floor(Math.random()*a.length)];
+const strip=h=>h.replace(/<[^>]+>/g,"");
+const ORD=["help","ipconfig","ping","eventlog","block","clear"];
+const K={
+help:{i:"🆘",s:"يعطيك خريطة الأوامر",e:"تخيّل أنك دخلت مدينة ألعاب كبيرة وضعت فيها. <b>help</b> هو الشخص الذي يعطيك الخريطة، ويقول لك كل الأوامر الموجودة.",o:"ما فيه خيارات، اكتبه كما هو: <code>help</code>"},
+ipconfig:{i:"🪪",s:"يعرض بطاقة هوية الجهاز",e:"<b>ipconfig</b> مثل بطاقة هوية الكمبيوتر. تقول لك اسمه في الشبكة (عنوان IP)، وأين الباب الذي يطلع منه للإنترنت (البوابة Gateway).",o:"<code>ipconfig</code> يعرض الأساسيات. <code>ipconfig /all</code> يعرض تفاصيل أكثر."},
+ping:{i:"📡",s:"ينادي عنواناً ويشوف هل يرد",e:"<b>ping</b> مثل ما تنادي صاحبك من بعيد وتقول: أنت موجود؟ إذا رد عليك فهو صاحي وشغال، وإذا ما رد ففيه مشكلة.",o:"اكتب ping ثم مسافة ثم العنوان، مثل: <code>ping 10.10.20.1</code>"},
+eventlog:{i:"📓",s:"يفتح دفتر الحارس",e:"<b>eventlog</b> مثل دفتر الحارس عند باب المدرسة: مكتوب فيه من دخل ومن حاول يدخل وفشل. لو واحد حاول 47 مرة وفشل، فهو مشبوه!",o:"ما فيه خيارات، اكتبه كما هو: <code>eventlog</code>"},
+block:{i:"🚫",s:"يمنع عنواناً مهاجماً من الدخول",e:"<b>block</b> مثل ما تقول للحارس: هذا الولد المشاغب ممنوع يدخل. تحظر العنوان فلا يقدر يقترب من الخادم.",o:"اكتب block ثم مسافة ثم عنوان المهاجم، مثل: <code>block 185.220.101.5</code>"},
+clear:{i:"🧽",s:"يمسح الشاشة",e:"<b>clear</b> مثل ما تمسح السبورة عشان تكتب من جديد على نظيف.",o:"ما فيه خيارات، اكتبه كما هو: <code>clear</code>"}};
+const LES=[
+{k:"help",c:"help",r:/^help$/},
+{k:"ipconfig",c:"ipconfig",r:/^ipconfig$/},
+{k:"ipconfig",c:"ipconfig /all",r:/^ipconfig \/all$/,x:"الآن جرّب <b>الخيار</b>: أضف <b>/all</b> بعد ipconfig. هذا مثل أن تقول للبطاقة: اعرض لي كل التفاصيل، مثل رقم الجهاز وعنوان DNS."},
+{k:"ping",c:"ping 10.10.20.1",r:/^ping \S+$/},
+{k:"eventlog",c:"eventlog",r:/^eventlog$/},
+{k:"block",c:"block 185.220.101.5",r:/^block \S+$/},
+{k:"clear",c:"clear",r:/^clear$/}];
+const QZ=[
+{q:"الإنترنت واقف! تبي تعرف أين الباب (البوابة). أي أمر تكتب؟",c:"ipconfig",r:/^ipconfig$/},
+{q:"عرفت أن عنوان الباب هو 10.10.20.1. ناديه وشوف هل يرد.",c:"ping 10.10.20.1",r:/^ping 10\.10\.20\.1$/},
+{q:"وصلك إنذار أن فيه واحد مشبوه. افتح دفتر الحارس.",c:"eventlog",r:/^eventlog$/},
+{q:"في الدفتر: الولد المشاغب عنوانه 1.2.3.4. امنعه من الدخول.",c:"block 1.2.3.4",r:/^block 1\.2\.3\.4$/},
+{q:"السبورة مليانة كتابة. امسحها.",c:"clear",r:/^clear$/},
+{q:"نسيت الأوامر! اطلب الخريطة.",c:"help",r:/^help$/}];
+const ITEMS=LES.concat(QZ);
+const OUT={help:()=>"الأوامر: ipconfig , ping <IP> , eventlog , block <IP> , clear\n",
+ipconfig:c=>"Windows IP Configuration\n  IPv4 Address . . : 10.10."+gw.split(".")[2]+".44\n  Subnet Mask  . . : 255.255.255.0\n  Default Gateway  : "+gw+"\n"+(c.indexOf("/all")>0?"  Physical Address : A4-5E-60-C2-91-3B\n  DNS Servers  . . : 10.10.0.2\n":""),
+ping:c=>"Reply from "+c.split(" ")[1]+": bytes=32 time=2ms TTL=64\n✔ العنوان يرد\n",
+eventlog:()=>"Failed login: admin from "+tk.badip+" (x47)\nSuccessful login: John from 10.10.20.30\n",
+block:c=>"Firewall: "+c.split(" ")[1]+" blocked ✔\n"};
+function norm(s){s=s.trim().toLowerCase().replace(/ip ?config/,"ipconfig").replace(/event ?log/,"eventlog");const m=s.match(/^(ping|block)\s+(.+)$/);if(m)s=m[1]+" "+m[2].replace(/\s*(dot|point|\.)\s*|\s+/g,".");return s}
+function say(t,f){if(!f&&!snd)return;if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="ar-SA";u.rate=.9;speechSynthesis.speak(u)}
+function lsay(){const s=ITEMS[li];if(!s)return say("ممتاز، خلصت كل الدروس",1);if(li>=LES.length)say("سؤال: "+s.q,1);else say(strip(s.x||K[s.k].e)+". "+strip(K[s.k].o),1)}
+function expl(k){const x=K[k],b=$("ex");b.classList.remove("hide");b.innerHTML=x.i+" "+x.e+"<br>🔧 "+x.o;say(strip(x.e)+". "+strip(x.o),1)}
+function lrender(){
+  const s=ITEMS[li],b=$("ls");
+  const chips='<div class="st">📋 الأوامر: اضغط أي واحد لتسمع شرحه، ثم اكتبه أنت بيدك في الطرفية</div><div class="chips">'+ORD.map(k=>`<button onclick="expl('${k}')">${K[k].i} ${k}</button>`).join("")+'</div><div id="ex" class="kid hide"></div>';
+  if(!s){b.innerHTML='<h3>🎓 أحسنت! خلصت كل الدروس والأسئلة</h3>'+chips+'<div class="acts"><button onclick="li=0;wr=0;lrender();lsay()">🔁 ابدأ من جديد</button></div>';return}
+  const q=li>=LES.length,n=q?li-LES.length+1:li+1,t=q?QZ.length:LES.length;
+  const body=q?`<div class="kid">❓ ${s.q}</div><div id="hn" class="hide">💡 الأمر: <code>${s.c}</code></div>`:`<div class="kid">${K[s.k].i} ${s.x||K[s.k].e}<br>🔧 ${K[s.k].o}</div><div>⌨️ اكتب بيدك في الطرفية: <code>${s.c}</code></div>`;
+  b.innerHTML=`<h3>🎓 ${q?"اختبر نفسك":"درس"} ${n}/${t}</h3>`+body+
+  `<div class="acts"><button onclick="lsay()">🔊 اسمع</button><button onclick="mic()">🎤 انطق الأمر</button>`+
+  (q?`<button onclick="$('hn').classList.remove('hide')">💡 تلميح</button>`:"")+
+  `<button onclick="li++;wr=0;lrender();lsay()">⏭ تخطي</button></div>`+
+  `<div class="acts"><button onclick="snd=!snd;this.textContent=snd?'🔔 صوت تلقائي: يعمل':'🔕 صوت تلقائي: متوقف'">${snd?"🔔 صوت تلقائي: يعمل":"🔕 صوت تلقائي: متوقف"}</button></div>`+chips+
+  `<div class="st">طريقة التعلم: 👀 اقرأ ← 🔊 اسمع ← ⌨️ اكتب بيدك ← 🧠 ثم اختبر نفسك من الذاكرة</div>`
+}
+function mic(){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return setMsg("المتصفح ما يدعم التعرف على الصوت.","bad");const r=new R();r.lang="en-US";r.onresult=e=>{$("cmd").value=e.results[0][0].transcript;run()};r.onerror=()=>setMsg("ما سمعت جيداً، جرّب تاني.","bad");r.start();setMsg("🎤 تكلم الآن وقل الأمر بالإنجليزي، مثل: ping 10 10 20 1")}
+function lrun(c){
+  const w=c.split(" ")[0],a=c.split(" ")[1],o=$("out");
+  if(c==="clear")o.textContent="";
+  else{let t="C:\\Users\\intern> "+c+"\n";
+    if(OUT.hasOwnProperty(w)&&((w!=="ping"&&w!=="block")||a))t+=OUT[w](c);
+    else if(w==="ping"||w==="block")t+="أضف عنواناً بعد الأمر، مثال: "+w+" 10.10.20.1\n";
+    else t+="أمر غير معروف. اكتب help\n";
+    o.textContent+=t;o.scrollTop=1e5}
+  const s=ITEMS[li];if(!s)return;
+  if(s.r.test(c)){const g=li<LES.length?10:15;gain(g);setMsg("✅ صح! +"+g+" XP","ok");li++;wr=0;lrender();setTimeout(lsay,700)}
+  else{wr++;let m="❌ خطأ! ";
+    if(K.hasOwnProperty(w))m+="هذا أمر "+w+"، وهو "+K[w].s+". ";
+    if(li<LES.length)m+="اكتب بالضبط: "+s.c;
+    else if(wr>=4)m+="الجواب: "+s.c;
+    else if(wr>=2)m+="تلميح: يبدأ بكلمة "+s.c.split(" ")[0];
+    else m+="حاول مرة ثانية.";
+    setMsg(m,"bad")}
+}
 function setMsg(t,c){const m=$("msg");m.textContent=t;m.className="msg "+(c||"")}
 function gain(n){xp=Math.max(0,xp+n);const lvl=Math.floor(xp/60);$("xp").style.width=(xp%60)/60*100+"%";$("lv").textContent="المستوى "+(lvl+1);$("rank").textContent=RANKS[Math.min(lvl,3)]}
 function newTicket(){
+  lm=false;
   const type=pick(xp>=60?["reset","unlock","net","phish","sec","phish","sec"]:["reset","unlock","net"]);const u=pick(USERS)[0];sel=null;flags={};
   if(type==="unlock")locked.add(u);
   gw="10.10."+(10+Math.floor(Math.random()*40))+".1";
@@ -103,11 +177,12 @@ function render(){
   $("sop").innerHTML=tk.steps.map((s,i)=>`<li class="${tk.done[i]?"d":""}">${s}</li>`).join("");
   $("users").innerHTML=USERS.map(([n,d])=>`<div class="row ${sel===n?"s":""}" data-n="${n}"><span>👤 ${n} ${locked.has(n)?'<span class="lk">🔒</span>':""}</span><small>${d}</small></div>`).join("")
 }
-function tab(n){$("ph").classList.toggle("hide",n!==3);$("ad").classList.toggle("hide",n!==1);$("tm").classList.toggle("hide",n!==2);$("b1").className=n===1?"on":"";$("b2").className=n===2?"on":""}
+function tab(n){$("ph").classList.toggle("hide",n!==3);$("ad").classList.toggle("hide",n!==1);$("tm").classList.toggle("hide",n!==2);$("ls").classList.toggle("hide",!(n===2&&lm));$("b1").className=n===1?"on":"";$("b2").className=n===2&&!lm?"on":"";$("b3").className=n===2&&lm?"on":""}
 function finish(){gain(25);setMsg("🎉 أحسنت! تم حل التذكرة (+25 XP). تذكرة جديدة قادمة...","ok");setTimeout(newTicket,1800)}
 function mark(i){if(!tk.done[i]){tk.done[i]=true;gain(5);render()}}
 $("users").onclick=e=>{const r=e.target.closest(".row");if(r){sel=r.dataset.n;render()}};
-$("b1").onclick=()=>tab(1);$("b2").onclick=()=>tab(2);
+$("b1").onclick=()=>{lm=false;tab(1)};$("b2").onclick=()=>{lm=false;tab(2)};
+$("b3").onclick=()=>{lm=true;wr=0;$("out").textContent="🎓 وضع التعلّم: اكتب الأوامر هنا بيدك، والأخطاء ما تخصم نقاط\n";lrender();tab(2);setTimeout(lsay,300)};
 $("rp").onclick=()=>{if(!sel)return setMsg("اختر مستخدماً أولاً.","bad");$("dn").textContent=sel;$("pw").value="";$("ch").checked=false;$("ul").checked=false;$("dlg").classList.add("o")};
 $("cn").onclick=()=>$("dlg").classList.remove("o");
 $("ok").onclick=()=>{
@@ -125,13 +200,14 @@ $("ok").onclick=()=>{
   if(!ch){gain(-5);return setMsg("⚠️ لا تترك كلمة المرور المؤقتة دائمة! اطلب تغييرها عند الدخول.","bad")}
   mark(2);finish()};
 function run(){
-  const c=$("cmd").value.trim().toLowerCase();$("cmd").value="";if(!c)return;
+  const c=norm($("cmd").value);$("cmd").value="";if(!c)return;
+  if(lm)return lrun(c);
   let o="C:\\Users\\intern> "+c+"\n",hit=false;
   if(c==="help")o+="الأوامر: ipconfig , ping <IP> , eventlog , block <IP> , clear\n";
   else if(c==="clear"){$("out").textContent="";return}
   else if(c==="eventlog"){o+="Failed login: admin from "+tk.badip+" (x47)\nFailed login: admin from 10.10.20.51 (x1)\nSuccessful login: John from 10.10.20.30\n";if(tk.type==="sec")mark(0)}
   else if(c.startsWith("block ")){const ip=c.slice(6).trim();if(tk.type==="sec"&&ip===tk.badip&&tk.done[0]){o+="Firewall: "+ip+" blocked ✔\n";tk.fin=1}else{o+="تم حظر "+ip+"، لكنه ليس المهاجم! (-10 XP)\n";gain(-10)}}
-  else if(c==="ipconfig"){o+="Windows IP Configuration\n  IPv4 Address . . : 10.10."+gw.split(".")[2]+".44\n  Subnet Mask  . . : 255.255.255.0\n  Default Gateway  : "+gw+"\n";if(tk.type==="net"){mark(0)}}
+  else if(c==="ipconfig"||c==="ipconfig /all"){o+=OUT.ipconfig(c);if(tk.type==="net"){mark(0)}}
   else if(c.startsWith("ping ")){const ip=c.slice(5).trim();
     if(ip===gw){o+="Reply from "+gw+": bytes=32 time=2ms TTL=64\nالبوابة تعمل ✔\n";hit=true}
     else o+="Request timed out. (هل هذا هو عنوان البوابة؟)\n"}
