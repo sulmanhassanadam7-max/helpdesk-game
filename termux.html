@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>دورة Termux وبايثون بالكرتون</title>
+<style>
+:root{--bg:#fff7e6;--card:#ffffff;--tx:#2b2540;--mu:#6d6785;--ac:#6c5ce7;--bub:#ffffff;--ok:#1a9d6b;--line:#e6dcc3;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14122a;--card:#201d3d;--tx:#f1eeff;--mu:#a9a3cc;--ac:#8f82ff;--bub:#2a2650;--ok:#3ddc97;--line:#383366}}
+:root[data-theme="dark"]{--bg:#14122a;--card:#201d3d;--tx:#f1eeff;--mu:#a9a3cc;--ac:#8f82ff;--bub:#2a2650;--ok:#3ddc97;--line:#383366}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;max-width:560px;margin-inline:auto;padding:14px;min-height:100%}
+h1{font-size:20px;margin:6px 0 4px}
+.sub{color:var(--mu);font-size:14px;margin:0 0 14px;line-height:1.7}
+.ep{display:flex;gap:12px;align-items:center;width:100%;text-align:right;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px;color:var(--tx);font:inherit;cursor:pointer}
+.ep .ic{font-size:34px}
+.ep b{display:block;font-size:15px}
+.ep small{color:var(--mu)}
+.ep .ck{margin-inline-start:auto;color:var(--ok);font-size:20px}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.top b{flex:1;font-size:15px}
+button{font:inherit;border:0;border-radius:12px;padding:10px 14px;background:var(--ac);color:#fff;cursor:pointer;font-weight:700}
+button.g{background:var(--card);color:var(--tx);border:2px solid var(--line)}
+.stage{background:linear-gradient(180deg,#8fd3ff 0%,#d6f0ff 100%);border-radius:18px;padding:14px;display:flex;gap:10px;align-items:flex-end;min-height:190px;position:relative;overflow:hidden}
+.stage:after{content:"";position:absolute;inset:auto 0 0 0;height:26px;background:#7ed58a}
+.char{font-size:78px;line-height:1;z-index:1;transition:transform .2s}
+.char.talk{animation:bob .45s infinite alternate}
+@keyframes bob{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-8px) rotate(3deg)}}
+.bub{flex:1;background:#fff;color:#2b2540;border-radius:18px;padding:12px 14px;font-size:16px;line-height:1.8;z-index:1;margin-bottom:22px;position:relative;box-shadow:0 3px 0 #0002}
+.bub:before{content:"";position:absolute;inset-inline-end:-8px;bottom:18px;border:8px solid transparent;border-inline-start-color:#fff;border-inline-end:0}
+.term{background:#05080f;color:#d7ffd9;border-radius:14px;padding:12px;margin-top:12px;font-family:ui-monospace,Consolas,monospace;font-size:13px;direction:ltr;text-align:left;white-space:pre-wrap;height:190px;overflow:auto;border:2px solid #26304f}
+.cur{display:inline-block;width:8px;background:#d7ffd9;animation:bl 1s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+.ctl{display:flex;gap:8px;margin-top:12px}
+.ctl button{flex:1;padding:12px 4px}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--ac)}
+.fin{text-align:center;padding:30px 10px}
+.fin .big{font-size:64px}
+.hide{display:none}
+.parts{margin-top:12px}
+.pt{font-weight:700;font-size:14px;margin-bottom:8px}
+.pc{display:flex;gap:10px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:6px;opacity:.45;transition:all .3s}
+.pc.on{opacity:1;border-color:var(--ac);transform:scale(1.02)}
+.pc code{direction:ltr;background:#05080f;color:#d7ffd9;padding:3px 8px;border-radius:8px;font-family:ui-monospace,Consolas,monospace;font-size:13px;white-space:pre-wrap;word-break:break-all}
+.pc span{font-size:14px;line-height:1.6}
+.vn{margin-top:10px;background:#fff3cd;color:#5c4400;border-radius:12px;padding:10px;font-size:13px;line-height:1.7}
+</style>
+</head>
+<body>
+<div id="home">
+<h1>📱 دورة Termux وبايثون بالكرتون</h1>
+<p class="sub">من الصفر: كل حلقة قصيرة. المعلم يشرح بصوته ويكتب الأوامر أمامك. اضغط أي حلقة وابدأ بالترتيب.</p>
+<button class="g" id="bt" style="margin-bottom:12px">🔊 جرّب صوت المعلم</button>
+<div class="vn hide" id="vr"></div>
+<div id="list"></div>
+</div>
+<div id="play" class="hide">
+<div class="top"><button class="g" id="bh">🏠</button><b id="tt"></b><button class="g" id="bs">🔊</button></div>
+<div class="stage"><div class="char" id="ch">🧑‍🏫</div><div class="bub" id="bub"></div></div>
+<div class="term" id="term"></div>
+<div class="parts" id="parts"></div>
+<div class="vn hide" id="vn">🔇 جوالك ما فيه صوت عربي. افتح الإعدادات ← اللغة ← تحويل النص إلى كلام ← نزّل اللغة العربية، ثم ارجع هنا.</div>
+<div class="dots" id="dots"></div>
+<div class="ctl"><button class="g" id="bn">⏮</button><button class="g" id="br">🔁</button><button id="bp">⏸</button><button class="g" id="bx">⏭</button></div>
+<div class="fin hide" id="fin"></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const EP=[
+{i:"🖤",t:"ما هي الطرفية؟",s:[
+[`أهلاً بك! أنا المعلم. تطبيق Termux يفتح لك شاشة سوداء. تكتب فيها أوامر، والجوال ينفذها. اسم هذه الشاشة: الطرفية.`,"",""],
+[`علامة الدولار معناها: الجوال جاهز وينتظر أمرك. أنت الآن تعطي الأوامر، وهو ينفذ.`,"",""],
+[`جرّب أول أمر. كلمة echo معناها قُل. اكتب echo ثم أي كلمة، ثم اضغط Enter.`,`echo hello`,`hello`],
+[`شفت؟ كتبنا أمراً وضغطنا Enter، فنفذه الجوال وأعطانا النتيجة. هذه كل القصة!`,"",""],
+[`لو كتبت أمراً غلط لا تخف. ما يخرب شيء. هو بس يقول لك لم أفهم، وتكتب من جديد.`,`hllo`,`bash: hllo: command not found`]]},
+{i:"📍",t:"أين أنا؟ pwd و ls",s:[
+[`الأمر pwd يقول لك أين أنت الآن. مثل ما تسأل: أنا في أي غرفة من البيت؟`,`pwd`,`/data/data/com.termux/files/home`],
+[`هذا مكانك، ويسمى المجلد الرئيسي. المجلد هو غرفة تحفظ فيها ملفاتك.`,"",""],
+[`الأمر ls يعرض كل ما في هذه الغرفة: ملفات ومجلدات.`,`ls`,`storage  notes.txt`],
+[`الأمر clear يمسح الشاشة، مثل ما تمسح السبورة لتكتب من جديد.`,`clear`,``]]},
+{i:"🚪",t:"التنقل بين المجلدات",s:[
+[`الأمر mkdir ينشئ مجلداً جديداً. mkdir يعني اصنع مجلد. سنصنع مجلداً اسمه school.`,`mkdir school`,``],
+[`تأكد أنه اتصنع. اكتب ls.`,`ls`,`school  storage`],
+[`الأمر cd يعني ادخل. نكتب cd ثم اسم المجلد، فندخل الغرفة.`,`cd school`,``],
+[`تأكد أين أنت الآن باستخدام pwd. نهاية المسار school، يعني نحن داخله.`,`pwd`,`/data/data/com.termux/files/home/school`],
+[`للرجوع غرفة واحدة للخلف نكتب cd مسافة نقطتين.`,`cd ..`,``],
+[`نتأكد مرة ثانية. رجعنا للمجلد الرئيسي.`,`pwd`,`/data/data/com.termux/files/home`]]},
+{i:"📝",t:"الملفات: إنشاء وقراءة وحذف",s:[
+[`الآن نصنع ملفاً. الأمر echo يقول كلمة، وعلامة أكبر من تحولها داخل ملف بدل الشاشة.`,`echo hi > a.txt`,``],
+[`الأمر cat يعرض ما بداخل الملف. نقرأ ملفنا.`,`cat a.txt`,`hi`],
+[`نشوف الملفات الموجودة.`,`ls`,`a.txt  school  storage`],
+[`الأمر rm يحذف ملفاً. انتبه، الحذف هنا لا يرجع. استخدمه بحذر.`,`rm a.txt`,``],
+[`تأكد أنه اختفى.`,`ls`,`school  storage`]]},
+{i:"📦",t:"تثبيت البرامج بالأمر pkg",s:[
+[`في Termux نثبت البرامج بالأمر pkg، مثل متجر لكن بالكتابة. أولاً نحدث قائمة البرامج.`,`pkg update`,`Reading package lists... Done\nAll packages are up to date.`],
+[`الآن نثبت بايثون. هي لغة برمجة سهلة وقوية. اكتب pkg install python. وإذا سألك y أو n اكتب y.`,`pkg install python`,`Setting up python ...\nDone.`],
+[`نتأكد من التثبيت. نسأل بايثون عن رقم نسخته.`,`python --version`,`Python 3.x.x`],
+[`ممتاز! الآن عندك لغة برمجة كاملة داخل جوالك.`,"",""]]},
+{i:"🐍",t:"أول برنامج بايثون",s:[
+[`أول برنامج في كل لغة هو طباعة كلمة. في بايثون نستخدم print. سنكتب البرنامج داخل ملف اسمه hello.py.`,`echo 'print("hello")' > hello.py`,``],
+[`نقرأ الملف. print يعني اطبع، وما بين القوسين هو الكلام الذي سيظهر.`,`cat hello.py`,`print("hello")`],
+[`الآن نشغل البرنامج. نكتب python ثم اسم الملف.`,`python hello.py`,`hello`],
+[`مبروك! هذا برنامجك الأول. كتبت كوداً وشغلته بنفسك.`,"",""]]},
+{i:"🧮",t:"المتغيرات والأرقام",s:[
+[`المتغير مثل علبة لها اسم، نحط فيها شيئاً. هنا العلبة اسمها name ووضعنا فيها كلمة Ali.`,`python -c "name='Ali'; print(name)"`,`Ali`],
+[`بايثون تحسب مثل الآلة الحاسبة. نجرب جمع خمسة وثلاثة.`,`python -c "print(5+3)"`,`8`],
+[`نحط الرقم في علبة اسمها x، ثم نضربه في اثنين.`,`python -c "x=10; print(x*2)"`,`20`],
+[`تذكر: المتغير علبة، والعلامة يساوي معناها ضع داخل العلبة.`,"",""]]},
+{i:"🔁",t:"الشرط والحلقة",s:[
+[`الشرط يعني: إذا حصل كذا افعل كذا، وإلا افعل شيئاً آخر. هنا نسأل: هل سبعة أكبر من خمسة؟`,`python -c "print('big' if 7>5 else 'small')"`,`big`],
+[`الحلقة تكرر عملاً أكثر من مرة. كلمة range ثلاثة تعني: كرر ثلاث مرات.`,`python -c "for i in range(3): print(i)"`,`0\n1\n2`],
+[`لاحظ أن العد يبدأ من صفر وليس من واحد، وهذا طبيعي في البرمجة.`,"",""],
+[`أحسنت! أنهيت الأساسيات: الطرفية، التنقل، الملفات، بايثون، المتغيرات، الشرط والحلقة. في الحلقات القادمة ندخل الدوال ومشاريع حقيقية.`,"",""]]}
+];
+const PARTS=new Map([
+[`echo hello`,[[`echo`,`كلمة معناها: قُل أو اطبع`],[`hello`,`هذه الكلمة التي نريد أن تظهر على الشاشة`]]],
+[`hllo`,[[`hllo`,`هذه كلمة مكتوبة غلط، لذلك الجوال لا يعرفها`]]],
+[`pwd`,[[`pwd`,`معناها: اعرض لي المكان الذي أنا فيه الآن`]]],
+[`ls`,[[`ls`,`معناها: اعرض لي كل ما في هذا المجلد`]]],
+[`mkdir school`,[[`mkdir`,`معناها: اصنع مجلداً جديداً`],[`school`,`هذا اسم المجلد، وأنت تختاره كما تحب`]]],
+[`cd school`,[[`cd`,`معناها: ادخل`],[`school`,`هذا المجلد الذي نريد أن ندخله`]]],
+[`cd ..`,[[`cd`,`معناها: ادخل`],[`..`,`نقطتان معناهما: الغرفة التي قبل هذه، أي ارجع للخلف`]]],
+[`echo hi > a.txt`,[[`echo hi`,`قُل كلمة hi`],[`>`,`هذه العلامة تقول: لا تعرضها على الشاشة، بل ضعها داخل ملف`],[`a.txt`,`هذا اسم الملف الجديد`]]],
+[`cat a.txt`,[[`cat`,`معناها: اقرأ لي ما داخل الملف`],[`a.txt`,`هذا اسم الملف`]]],
+[`rm a.txt`,[[`rm`,`معناها: احذف، وانتبه لأنه لا يرجع`],[`a.txt`,`هذا الملف الذي سيُحذف`]]],
+[`pkg update`,[[`pkg`,`هذا مدير البرامج، مثل المتجر`],[`update`,`معناها: حدّث قائمة البرامج`]]],
+[`pkg install python`,[[`pkg`,`هذا مدير البرامج، مثل المتجر`],[`install`,`معناها: ثبّت`],[`python`,`هذا اسم البرنامج الذي نريده، وهو لغة بايثون`]]],
+[`python --version`,[[`python`,`نادينا بايثون`],[`--version`,`معناها: قل لي ما رقم نسختك`]]],
+[`echo 'print("hello")' > hello.py`,[[`echo`,`معناها: قُل`],[`'print("hello")'`,`هذا هو الكود الذي سيُكتب داخل الملف`],[`>`,`ضعه داخل ملف`],[`hello.py`,`اسم الملف، وأي ملف بايثون ينتهي بنقطة py`]]],
+[`cat hello.py`,[[`cat`,`معناها: اقرأ ما داخل الملف`],[`hello.py`,`هذا اسم ملف البرنامج`]]],
+[`python hello.py`,[[`python`,`شغّل لغة بايثون`],[`hello.py`,`وهذا هو الملف الذي تقرؤه وتنفذه`]]],
+[`python -c "name='Ali'; print(name)"`,[[`python -c`,`شغّل بايثون ونفذ هذا السطر مباشرة`],[`name='Ali'`,`ضع كلمة Ali داخل علبة اسمها name`],[`print(name)`,`اطبع ما داخل العلبة`]]],
+[`python -c "print(5+3)"`,[[`print(...)`,`اطبع ما بين القوسين`],[`5+3`,`خمسة زائد ثلاثة`]]],
+[`python -c "x=10; print(x*2)"`,[[`x=10`,`ضع الرقم عشرة داخل علبة اسمها x`],[`x*2`,`علامة النجمة معناها ضرب، أي x ضرب اثنين`],[`print`,`ثم اطبع النتيجة`]]],
+[`python -c "print('big' if 7>5 else 'small')"`,[[`7>5`,`هل سبعة أكبر من خمسة؟`],[`'big' if`,`إذا كان الجواب نعم، اطبع big`],[`else 'small'`,`وإلا، اطبع small`]]],
+[`python -c "for i in range(3): print(i)"`,[[`for i in range(3)`,`كرر ثلاث مرات، والعداد اسمه i`],[`print(i)`,`في كل مرة اطبع قيمة العداد`]]]
+]);
+function haveVoice(l){try{return speechSynthesis.getVoices().some(x=>x.lang&&x.lang.toLowerCase().startsWith(l))}catch(e){return false}}
+function speak(t,r,lang){
+  lang=lang||"ar";const ch=$("ch");let fin=false;const end=()=>{if(fin)return;fin=true;ch.classList.remove("talk");r()};
+  if(!snd||!window.speechSynthesis||!t.trim()){setTimeout(end,Math.max(1200,t.length*70));return}
+  const vs=speechSynthesis.getVoices();
+  if(vs.length&&!haveVoice(lang)){chk();setTimeout(end,Math.max(1500,t.length*70));return}
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=lang==="ar"?"ar-SA":"en-US";u.rate=lang==="ar"?.92:.8;
+  const v=vs.find(x=>x.lang&&x.lang.toLowerCase().startsWith(lang));if(v)u.voice=v;
+  u.onstart=()=>ch.classList.add("talk");u.onend=end;u.onerror=end;
+  speechSynthesis.speak(u);setTimeout(end,t.length*130+3000)}catch(e){setTimeout(end,3000)}
+}
+function sayEn(p){return p.replace(/\.\.\./g," ").replace(/--/g," dash dash ").replace(/\s-c\b/g," dash c ").replace(/\.\./g," dot dot ").replace(/\.py/g," dot P Y ").replace(/\.txt/g," dot T X T ").replace(/>/g," greater than ").replace(/=/g," equals ").replace(/\+/g," plus ").replace(/\*/g," times ").replace(/['"()]/g," ")}
+function testVoice(){const R=$("vr");R.classList.remove("hide");R.textContent="⏳ جاري الاختبار... ارفع صوت الجوال";const res=[];
+ const t=(txt,l,name)=>new Promise(done=>{let ok=false,fin=false;const f=()=>{if(fin)return;fin=true;res.push((ok?"✅ ":"❌ ")+name);done()};if(!window.speechSynthesis){res.push("❌ المتصفح لا يدعم الصوت");return done()}
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang=l;u.onstart=()=>{ok=true};u.onend=f;u.onerror=f;speechSynthesis.speak(u)}catch(e){return f()}setTimeout(f,5000)});
+ t("Hello. This is the echo command.","en-US","الصوت الإنجليزي").then(()=>t("أهلاً بك، أنا المعلم","ar-SA","الصوت العربي")).then(()=>{R.innerHTML=res.join("<br>")+"<br>"+(res.some(x=>x.startsWith("❌"))?"لو ظهر ❌: افتح هذه الصفحة من متصفح Chrome مباشرة، وتأكد أن الجوال ليس على الصامت، ثم نزّل اللغة من الإعدادات ← اللغة ← تحويل النص إلى كلام.":"ممتاز! الصوت يعمل.")})}
+$("bt").onclick=testVoice;
+const esc=x=>x.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+function explain(cmd,my){const p=PARTS.get(cmd);if(!p)return Promise.resolve();
+ $("parts").innerHTML='<div class="pt">🔍 نفهم الأمر قطعة قطعة:</div>'+p.map((x,i)=>`<div class="pc" id="pc${i}"><code>${esc(x[0])}</code><span>${x[1]}</span></div>`).join("");
+ let c=Promise.resolve();
+ p.forEach((x,i)=>{c=c.then(()=>{if(my!==tok)return;const el=$("pc"+i);if(el)el.classList.add("on");return new Promise(r=>speak(sayEn(x[0]),r,"en")).then(()=>new Promise(r=>speak(x[1],r)))})});
+ return c}
+function chk(){try{const v=speechSynthesis.getVoices();$("vn").classList.toggle("hide",!snd||v.length===0||v.some(x=>/^ar/i.test(x.lang)))}catch(e){}}
+if(window.speechSynthesis)speechSynthesis.onvoiceschanged=chk;
+let E=0,S=0,auto=true,snd=true,tok=0,tm,T="",ty,done=new Set();
+try{done=new Set(JSON.parse(localStorage.getItem("done")||"[]"))}catch(e){}
+function list(){$("list").innerHTML=EP.map((e,i)=>`<button class="ep" onclick="start(${i})"><span class="ic">${e.i}</span><span><b>الحلقة ${i+1}: ${e.t}</b><small>${e.s.length} مشاهد</small></span>${done.has(i)?'<span class="ck">✔</span>':""}</button>`).join("")}
+function start(i){E=i;S=0;T="";auto=true;$("bp").textContent="⏸";$("home").classList.add("hide");$("play").classList.remove("hide");$("fin").classList.add("hide");$("tt").textContent="الحلقة "+(i+1)+": "+EP[i].t;go()}
+function draw(extra){$("term").innerHTML=(T+(extra===undefined?"":extra)).replace(/&/g,"&amp;").replace(/</g,"&lt;")+'<span class="cur">&nbsp;</span>';$("term").scrollTop=1e5}
+function type(cmd,out,r){
+  clearInterval(ty);
+  if(!cmd){T+="$ \n";draw();return setTimeout(r,300)}
+  let k=0;T+="$ ";
+  ty=setInterval(()=>{k++;draw(cmd.slice(0,k));if(k>=cmd.length){clearInterval(ty);T+=cmd+"\n"+(out?out+"\n":"");draw();setTimeout(r,400)}},55)
+}
+function go(){
+  clearTimeout(tm);clearInterval(ty);if(window.speechSynthesis)speechSynthesis.cancel();
+  const my=++tok,s=EP[E].s[S];
+  if(S===0)T="";$("parts").innerHTML="";chk();
+  $("bub").textContent=s[0];
+  $("dots").innerHTML=EP[E].s.map((_,i)=>`<i class="${i===S?"on":""}"></i>`).join("");
+  if(s[1]==="clear")T="";
+  const a=new Promise(r=>type(s[1]==="clear"?"":s[1],s[2],r)),b=new Promise(r=>speak(s[0],r));
+  Promise.all([a,b]).then(()=>explain(s[1],my)).then(()=>{if(my!==tok||!auto)return;tm=setTimeout(next,1000)})
+}
+function next(){
+  if(S<EP[E].s.length-1){S++;go();return}
+  tok++;done.add(E);try{localStorage.setItem("done",JSON.stringify([...done]))}catch(e){}
+  const last=E>=EP.length-1;
+  $("fin").classList.remove("hide");
+  $("fin").innerHTML=`<div class="big">🎉</div><h2>${last?"أنهيت الدورة كاملة!":"أحسنت! خلصت الحلقة"}</h2>`+(last?"":`<button onclick="start(${E+1})">▶ الحلقة التالية</button> `)+`<button class="g" onclick="start(${E})">🔁 أعد الحلقة</button>`
+}
+function prev(){if(S>0){S--;$("fin").classList.add("hide");T="";for(let i=0;i<S;i++){const c=EP[E].s[i];if(c[1]==="clear")T="";else T+="$ "+c[1]+"\n"+(c[2]?c[2]+"\n":"")}go()}}
+$("bn").onclick=prev;$("br").onclick=()=>{$("fin").classList.add("hide");auto=true;$("bp").textContent="⏸";go()};
+$("bx").onclick=()=>{$("fin").classList.add("hide");if(S<EP[E].s.length-1){S++;go()}else next()};
+$("bp").onclick=()=>{auto=!auto;$("bp").textContent=auto?"⏸":"▶";if(auto)go();else{tok++;clearTimeout(tm);if(window.speechSynthesis)speechSynthesis.cancel();$("ch").classList.remove("talk")}};
+$("bs").onclick=()=>{snd=!snd;$("bs").textContent=snd?"🔊":"🔇";if(!snd&&window.speechSynthesis)speechSynthesis.cancel()};
+$("bh").onclick=()=>{tok++;clearTimeout(tm);clearInterval(ty);if(window.speechSynthesis)speechSynthesis.cancel();$("play").classList.add("hide");$("home").classList.remove("hide");list()};
+list();
+</script>
+</body>
+  </html>
