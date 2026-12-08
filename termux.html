@@ -117,6 +117,7 @@ const EP=[
 ];
 const PARTS=new Map([
 [`echo hello`,[[`echo`,`كلمة معناها: قُل أو اطبع`],[`hello`,`هذه الكلمة التي نريد أن تظهر على الشاشة`]]],
+[`clear`,[[`clear`,`معناها: امسح الشاشة`]]],
 [`hllo`,[[`hllo`,`هذه كلمة مكتوبة غلط، لذلك الجوال لا يعرفها`]]],
 [`pwd`,[[`pwd`,`معناها: اعرض لي المكان الذي أنا فيه الآن`]]],
 [`ls`,[[`ls`,`معناها: اعرض لي كل ما في هذا المجلد`]]],
@@ -138,8 +139,29 @@ const PARTS=new Map([
 [`python -c "print('big' if 7>5 else 'small')"`,[[`7>5`,`هل سبعة أكبر من خمسة؟`],[`'big' if`,`إذا كان الجواب نعم، اطبع big`],[`else 'small'`,`وإلا، اطبع small`]]],
 [`python -c "for i in range(3): print(i)"`,[[`for i in range(3)`,`كرر ثلاث مرات، والعداد اسمه i`],[`print(i)`,`في كل مرة اطبع قيمة العداد`]]]
 ]);
+const AR={echo:`إيكو`,hello:`هيلو`,hi:`هاي`,pwd:`بي دبليو دي`,ls:`إل إس`,cd:`سي دي`,mkdir:`إم كي دير`,school:`سكول`,cat:`كات`,rm:`آر إم`,pkg:`بي كي جي`,update:`آبديت`,install:`إنستول`,python:`بايثون`,version:`فيرجن`,print:`برنت`,name:`نيم`,Ali:`علي`,for:`فور`,range:`رينج`,if:`إف`,else:`إلس`,big:`بيج`,small:`سمول`,hllo:`إتش إل إل أو`,dash:`داش`,dot:`دوت`,greater:`جريتر`,than:`ذان`,equals:`إيكولز`,plus:`بلس`,times:`تايمز`,clear:`كلير`,Termux:`تيرمكس`,Enter:`إنتر`,command:`كوماند`,not:`نوت`,found:`فاوند`,all:`أول`,packages:`باكيجز`,are:`آر`,up:`آب`,to:`تو`,date:`ديت`,done:`دان`,P:`بي`,Y:`واي`,T:`تي`,X:`إكس`,a:`إيه`,c:`سي`,i:`آي`,x:`إكس`,y:`واي`,n:`إن`,py:`بي واي`,txt:`تي إكس تي`};
+const OUTAR=new Map([
+[`echo hello`,[`hello`,`ظهرت كلمة hello. يعني الجوال قال لنا ما طلبنا منه`]],
+[`hllo`,[`command not found`,`يعني: الأمر غير موجود، لأننا كتبناه غلط`]],
+[`pwd`,[``,`هذا المسار يقول لنا أين نحن الآن`]],
+[`ls`,[``,`هذه أسماء الملفات والمجلدات الموجودة هنا`]],
+[`cat a.txt`,[`hi`,`ظهر ما كتبناه داخل الملف`]],
+[`pkg update`,[`all packages are up to date`,`يعني: كل البرامج محدثة`]],
+[`pkg install python`,[`done`,`يعني: انتهى التثبيت`]],
+[`python --version`,[`Python 3`,`هذا رقم نسخة بايثون`]],
+[`cat hello.py`,[``,`هذا هو الكود الذي كتبناه داخل الملف`]],
+[`python hello.py`,[`hello`,`نفذ بايثون الكود وطبع كلمة hello`]],
+[`python -c "name='Ali'; print(name)"`,[`Ali`,`طبع بايثون الكلمة التي داخل العلبة name`]],
+[`python -c "print(5+3)"`,[``,`الناتج ثمانية`]],
+[`python -c "x=10; print(x*2)"`,[``,`الناتج عشرون`]],
+[`python -c "print('big' if 7>5 else 'small')"`,[`big`,`طبع big لأن سبعة أكبر من خمسة`]],
+[`python -c "for i in range(3): print(i)"`,[``,`طبع الأرقام صفر وواحد واثنين`]]
+]);
+function ar(t){return t.replace(/\.(py|txt)\b/g," دوت $1").replace(/[A-Za-z][A-Za-z0-9]*/g,w=>AR[w]||(w.length>1?AR[w.toLowerCase()]:0)||w)}
+function speak(t,r,lang){lang=lang||"ar";if(lang==="ar")t=ar(t);speakRaw(t,r,lang)}
+function speakEn(t,r){const vs=window.speechSynthesis?speechSynthesis.getVoices():[];if(!vs.length||haveVoice("en"))speak(t,r,"en");else speak(t,r)}
 function haveVoice(l){try{return speechSynthesis.getVoices().some(x=>x.lang&&x.lang.toLowerCase().startsWith(l))}catch(e){return false}}
-function speak(t,r,lang){
+function speakRaw(t,r,lang){
   lang=lang||"ar";const ch=$("ch");let fin=false;const end=()=>{if(fin)return;fin=true;ch.classList.remove("talk");r()};
   if(!snd||!window.speechSynthesis||!t.trim()){setTimeout(end,Math.max(1200,t.length*70));return}
   const vs=speechSynthesis.getVoices();
@@ -156,10 +178,13 @@ function testVoice(){const R=$("vr");R.classList.remove("hide");R.textContent="�
  t("Hello. This is the echo command.","en-US","الصوت الإنجليزي").then(()=>t("أهلاً بك، أنا المعلم","ar-SA","الصوت العربي")).then(()=>{R.innerHTML=res.join("<br>")+"<br>"+(res.some(x=>x.startsWith("❌"))?"لو ظهر ❌: افتح هذه الصفحة من متصفح Chrome مباشرة، وتأكد أن الجوال ليس على الصامت، ثم نزّل اللغة من الإعدادات ← اللغة ← تحويل النص إلى كلام.":"ممتاز! الصوت يعمل.")})}
 $("bt").onclick=testVoice;
 const esc=x=>x.replace(/&/g,"&amp;").replace(/</g,"&lt;");
-function explain(cmd,my){const p=PARTS.get(cmd);if(!p)return Promise.resolve();
- $("parts").innerHTML='<div class="pt">🔍 نفهم الأمر قطعة قطعة:</div>'+p.map((x,i)=>`<div class="pc" id="pc${i}"><code>${esc(x[0])}</code><span>${x[1]}</span></div>`).join("");
+function explain(cmd,out,my){const p=PARTS.get(cmd),o=out?OUTAR.get(cmd):null;if(!p&&!o)return Promise.resolve();
+ if(p)$("parts").innerHTML='<div class="pt">🔍 نفهم الأمر قطعة قطعة:</div>'+p.map((x,i)=>`<div class="pc" id="pc${i}"><code>${esc(x[0])}</code><span>${x[1]}</span></div>`).join("");
  let c=Promise.resolve();
- p.forEach((x,i)=>{c=c.then(()=>{if(my!==tok)return;const el=$("pc"+i);if(el)el.classList.add("on");return new Promise(r=>speak(sayEn(x[0]),r,"en")).then(()=>new Promise(r=>speak(x[1],r)))})});
+ const sp=t=>{c=c.then(()=>my===tok?new Promise(r=>speak(t,r)):0)},en=t=>{c=c.then(()=>my===tok?new Promise(r=>speakEn(t,r)):0)};
+ if(p){sp("نقرأ الأمر المكتوب على السبورة");en(sayEn(cmd));
+  p.forEach((x,i)=>{c=c.then(()=>{if(my===tok){const el=$("pc"+i);if(el)el.classList.add("on")}});en(sayEn(x[0]));sp(x[1])})}
+ if(o){sp("والنتيجة التي ظهرت");if(o[0])en(o[0]);sp(o[1])}
  return c}
 function chk(){try{const v=speechSynthesis.getVoices();$("vn").classList.toggle("hide",!snd||v.length===0||v.some(x=>/^ar/i.test(x.lang)))}catch(e){}}
 if(window.speechSynthesis)speechSynthesis.onvoiceschanged=chk;
@@ -182,7 +207,7 @@ function go(){
   $("dots").innerHTML=EP[E].s.map((_,i)=>`<i class="${i===S?"on":""}"></i>`).join("");
   if(s[1]==="clear")T="";
   const a=new Promise(r=>type(s[1]==="clear"?"":s[1],s[2],r)),b=new Promise(r=>speak(s[0],r));
-  Promise.all([a,b]).then(()=>explain(s[1],my)).then(()=>{if(my!==tok||!auto)return;tm=setTimeout(next,1000)})
+  Promise.all([a,b]).then(()=>explain(s[1],s[2],my)).then(()=>{if(my!==tok||!auto)return;tm=setTimeout(next,1000)})
 }
 function next(){
   if(S<EP[E].s.length-1){S++;go();return}
@@ -200,4 +225,4 @@ $("bh").onclick=()=>{tok++;clearTimeout(tm);clearInterval(ty);if(window.speechSy
 list();
 </script>
 </body>
-  </html>
+</html>
